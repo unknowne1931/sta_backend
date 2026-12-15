@@ -238,56 +238,67 @@ const Function_name_Schema = new mongoose.Schema({
         ],
 
         default: [
-            // {name : "Nineteen", add_to_live : true,},
-            // {name : "Nineteen", add_to_live : true,},
-            // {name : "Nineteen", add_to_live : true,},
-            // {name : "Nineteen", add_to_live : true,},
-            // {name : "Nineteen", add_to_live : true,},
-            // {name : "Nineteen", add_to_live : true,},
-            // {name : "Nineteen", add_to_live : true,},
-            // {name : "Nineteen", add_to_live : true,},
-            // {name : "Nineteen", add_to_live : true,},
-            // {name : "Nineteen", add_to_live : true,},
-            // {name : "Nineteen", add_to_live : true,},
-            // {name : "Nineteen", add_to_live : true,},
-            // {name : "Nineteen", add_to_live : true,},
-            // {name : "Nineteen", add_to_live : true,},
-            // {name : "Nineteen", add_to_live : true,},
-            // {name : "Nineteen", add_to_live : true,},
-            // {name : "Nineteen", add_to_live : true,},
-            // {name : "Nineteen", add_to_live : true,},
-            // {name : "Nineteen", add_to_live : true,},
-            // {name : "Nineteen", add_to_live : true,},
-            // {name : "Nineteen", add_to_live : true,},
-            // {name : "Nineteen", add_to_live : true,},
-            // {name : "Nineteen", add_to_live : true,},
-            // {name : "Nineteen", add_to_live : true,},
-            // {name : "Nineteen", add_to_live : true,},
-            // {name : "Nineteen", add_to_live : true,},
             
             
+            
+
+
+            //Live data
+            // {name : "One", add_to_live: true, selected : true },
+            // {name : "Two", add_to_live: true, selected : true },
+            // {name : "Three", add_to_live: true, selected : true },
+            // {name : "Four", add_to_live: true, selected : false },
+            // {name : "Five", add_to_live: true, selected : true },
+            // {name : "Six", add_to_live: true, selected : false },
+            // {name : "Seven", add_to_live: true, selected : true },
+            // // {name : "Eight", add_to_live: true, selected : false },
+            // {name : "Nine", add_to_live: true, selected : true },
+            // {name : "Ten", add_to_live: true, selected : true },
+            // {name : "Eleven", add_to_live: true, selected : false },
+            // {name : "Twelve", add_to_live: true , selected : false},
+            // {name : "Thirteen", add_to_live: true, selected : false },
+            // {name : "Fourteen", add_to_live: true, selected : false },
+            // {name : "Fifteen", add_to_live : true, selected : true},
+            // {name : "Sixteen", add_to_live: true, selected : true },
+            // {name : "Seventeen", add_to_live: true, selected : true },
+            // {name : "Eighteen", add_to_live: true, selected : true },
+            // {name : "Nineteen", add_to_live: true, selected : false },
 
 
 
             {name : "One", add_to_live: true, selected : true },
-            {name : "Two", add_to_live: true, selected : true },
-            {name : "Three", add_to_live: true, selected : true },
-            {name : "Four", add_to_live: true, selected : false },
-            {name : "Five", add_to_live: true, selected : true },
-            {name : "Six", add_to_live: true, selected : false },
-            {name : "Seven", add_to_live: true, selected : true },
-            // {name : "Eight", add_to_live: true, selected : false },
-            {name : "Nine", add_to_live: true, selected : true },
-            {name : "Ten", add_to_live: true, selected : true },
-            {name : "Eleven", add_to_live: true, selected : false },
-            {name : "Twelve", add_to_live: true , selected : false},
-            {name : "Thirteen", add_to_live: true, selected : false },
-            {name : "Fourteen", add_to_live: true, selected : false },
-            {name : "Fifteen", add_to_live : true, selected : true},
-            {name : "Sixteen", add_to_live: true, selected : true },
-            {name : "Seventeen", add_to_live: true, selected : true },
-            {name : "Eighteen", add_to_live: true, selected : true },
-            {name : "Nineteen", add_to_live: true, selected : false },
+            {name : "One", add_to_live: true, selected : true },
+            {name : "One", add_to_live: true, selected : true },
+            {name : "One", add_to_live: true, selected : true },
+            {name : "One", add_to_live: true, selected : true },
+            {name : "One", add_to_live: true, selected : true },
+            {name : "One", add_to_live: true, selected : true },
+            {name : "One", add_to_live: true, selected : true },
+            {name : "One", add_to_live: true, selected : true },
+            {name : "One", add_to_live: true, selected : true },
+            {name : "One", add_to_live: true, selected : true },
+            {name : "One", add_to_live: true, selected : true },
+            {name : "One", add_to_live: true, selected : true },
+            {name : "One", add_to_live: true, selected : true },
+            {name : "One", add_to_live: true, selected : true },
+            {name : "One", add_to_live: true, selected : true },
+            {name : "One", add_to_live: true, selected : true },
+            {name : "One", add_to_live: true, selected : true },
+            {name : "One", add_to_live: true, selected : true },
+            {name : "One", add_to_live: true, selected : true },
+            {name : "One", add_to_live: true, selected : true },
+            {name : "One", add_to_live: true, selected : true },
+            {name : "One", add_to_live: true, selected : true },
+            {name : "One", add_to_live: true, selected : true },
+            {name : "One", add_to_live: true, selected : true },
+            {name : "One", add_to_live: true, selected : true },
+            {name : "One", add_to_live: true, selected : true },
+            
+
+
+
+
+
 
         ]
     }
@@ -3668,6 +3679,10 @@ const QnoSchema = new mongoose.Schema({
     sub_lang: String,
     x: String,
     fn : String,
+    path : {
+        default : "No",
+        type : String
+    },
     yes: [],
     no: [],
     typ: {
@@ -7185,16 +7200,16 @@ function One() {
             const result = await getOrCreatePuzleData("One", {
 
                 qst: {
-                    1: {cnt : 10, yes : [], no : []},
-                    2: {cnt : 20, yes : [], no : []},
-                    3: {cnt : 30, yes : [], no : []},
-                    4: {cnt : 35, yes : [], no : []},
-                    5: {cnt : 40, yes : [], no : []},
-                    6: {cnt : 40, yes : [], no : []},
-                    7: {cnt : 40, yes : [], no : []},
-                    8: {cnt : 40, yes : [], no : []},
-                    9: {cnt : 40, yes : [], no : []},
-                    10:{cnt : 40, yes : [], no : []}
+                    1: {cnt : 30, per : 0.3, yes : [], no : []},
+                    2: {cnt : 35, per : 0.25 ,yes : [], no : []},
+                    3: {cnt : 35, per : 0.2, yes : [], no : []},
+                    4: {cnt : 35, per : 0.15, yes : [], no : []},
+                    5: {cnt : 40, per : 0.1, yes : [], no : []},
+                    6: {cnt : 41, per : 0.09, yes : [], no : []},
+                    7: {cnt : 41, per : 0.09, yes : [], no : []},
+                    8: {cnt : 41, per : 0.09, yes : [], no : []},
+                    9: {cnt : 41, per : 0.09, yes : [], no : []},
+                    10:{cnt : 41, per : 0.09, yes : [], no : []}
                 }
 
             })
@@ -7202,7 +7217,6 @@ function One() {
             // ✅ FIX: Access the document from the result object
             const doc = result.doc;
 
-            console.log(doc.data.get('qst')[qno]); //Ex num 10
 
             // ✅ FIX: Use doc.data.qst instead of data.qst
             const difficulty = getDifficultiesByPer(parseInt(doc.data.get("qst")[qno].cnt));
@@ -7210,14 +7224,19 @@ function One() {
 
             // ✅ REAL ANSWER (NOT CONFIG)
             const correct = boxes.filter(b => b.complete).length;
+            
 
-            const buffer = drawImage(boxes);
+            const buffer = drawImage(boxes, doc.data.get("qst")[qno].per);
             const image = buffer.toString("base64");
+
+            const { options, answer } = generateOptions(correct);
 
             const hash = crypto
                 .createHmac("sha256", "stawro_with_psycho_and_avi_1931_dkashdhsa")
-                .update(correct.toString())
+                .update(answer.toString())
                 .digest("hex");
+
+            
 
             // ✅ FIX: 'Time' was undefined — pass it in or define it
             const dt_post = await QuestionModule.create({
@@ -7225,12 +7244,13 @@ function One() {
                 user: user,
                 img: image,
                 Questio: "How many boxes are unbroken in total?",
-                options: generateOptions(correct),
+                options,
                 Ans: hash,
                 tough: "none",
                 Qno: qno,
                 seconds: sec,
                 sub_lang: "Total Boxes [Comp]",
+                path : "/one",
                 yes: [],
                 no: [],
                 x: x,

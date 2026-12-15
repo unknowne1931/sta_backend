@@ -14,6 +14,17 @@ const COLORS = [
   "#1abc9c", "#34495e"
 ];
 
+// Watermark reservation zone (bottom-right)
+const WATERMARK_TEXT = "Powered by AVI";
+const WATERMARK_FONT = "bold 12px Sans-Serif";
+const WATERMARK_PADDING = 8;
+const WATERMARK_ZONE = {
+  x: WIDTH - 120,
+  y: HEIGHT - 24,
+  w: 120,
+  h: 24
+};
+
 const rand = (a, b) =>
   Math.floor(Math.random() * (b - a + 1)) + a;
 
@@ -21,6 +32,8 @@ const randomColor = () => COLORS[rand(0, COLORS.length - 1)];
 
 // ----------------------------------------------
 // difficulty (EVERYTHING RANDOM)
+// gapRatio controls gap length as a fraction of box size
+// e.g. 0.1 = 10%, 0.2 = 20%, 0.35 = 35%
 // ----------------------------------------------
 export function getDifficultiesByPer(per) {
   const boxCount = per;
@@ -31,7 +44,8 @@ export function getDifficultiesByPer(per) {
   return {
     boxes: boxCount,
     size: [30, 30],
-    broken: [minBroken, maxBroken]
+    broken: [minBroken, maxBroken],
+    gapRatio: 0.2   // 🔧 CONTROL GAP SIZE HERE (fraction of box size)
   };
 }
 
@@ -48,19 +62,43 @@ function overlap(a, b) {
 }
 
 // ----------------------------------------------
-// options generator
+// options generator (with "None of the above")
+// returns { options, answer }
 // ----------------------------------------------
 export function generateOptions(correct) {
+  const NONE = "None of the above";
+
+  const noneIsCorrect = Math.random() < 0.2;
+
+  if (noneIsCorrect) {
+    const set = new Set();
+    let i = 1;
+    while (set.size < 3) {
+      const up = correct + i;
+      if (up !== correct) set.add(up);
+      const down = correct - i;
+      if (down !== correct && down >= 0) set.add(down);
+      i++;
+    }
+    const numericOptions = [...set].slice(0, 3).sort(() => Math.random() - 0.5);
+    return {
+      options: [...numericOptions, NONE],
+      answer: NONE
+    };
+  }
+
   const set = new Set([correct]);
   let i = 1;
-
   while (set.size < 4) {
     set.add(correct + i);
     if (correct - i >= 0) set.add(correct - i);
     i++;
   }
-
-  return [...set].sort(() => Math.random() - 0.5);
+  const numericOptions = [...set].sort(() => Math.random() - 0.5);
+  return {
+    options: [...numericOptions, NONE],
+    answer: correct
+  };
 }
 
 // ----------------------------------------------
@@ -76,6 +114,12 @@ export function generateBoxesData(difficulty) {
     const y = rand(4, HEIGHT - size - 4);
 
     const test = { x, y, w: size, h: size };
+
+    // Skip if it would overlap the watermark zone
+    if (overlap(test, WATERMARK_ZONE)) {
+      tries++;
+      continue;
+    }
 
     if (!boxes.some(b => overlap(test, b))) {
       boxes.push({
@@ -94,6 +138,7 @@ export function generateBoxesData(difficulty) {
 
   shuffled.slice(0, brokenCount).forEach(b => {
     b.complete = false;
+    b.color = randomColor();
   });
 
   return boxes;
@@ -123,10 +168,16 @@ function drawStar(ctx, x, y, size) {
   ctx.stroke();
 }
 
-function drawBoxBorderWithGap(ctx, x, y, size, broken) {
+// gapRatio is now passed in — defaults to 0.2 if not provided
+function drawBoxBorderWithGap(ctx, x, y, size, broken, gapRatio = 0.2) {
   const gapEdge = broken ? rand(0, 3) : -1;
-  const gapSize = broken ? Math.floor(size * 0.1) : 0;
-  const gapPos = broken ? rand(5, size - gapSize - 5) : 0;
+
+  // 🔧 GAP LENGTH now driven by gapRatio (fraction of box size)
+  const gapSize = broken ? Math.floor(size * gapRatio) : 0;
+
+  // Safe clamp so gapPos never goes out of range even for large gaps
+  const maxStart = Math.max(5, size - gapSize - 5);
+  const gapPos = broken ? rand(5, maxStart) : 0;
 
   ctx.lineWidth = 2;
 
@@ -173,18 +224,20 @@ function drawBoxBorderWithGap(ctx, x, y, size, broken) {
 
 // ----------------------------------------------
 // draw image
+// gapRatio is passed through so you control it from outside
 // ----------------------------------------------
-export function drawImage(boxes) {
+export function drawImage(boxes, gapRatio = 0.2) {
   const canvas = createCanvas(WIDTH, HEIGHT);
   const ctx = canvas.getContext("2d");
 
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = "#f1f0f0";
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
   boxes.forEach(b => {
-    ctx.strokeStyle = b.complete ? b.color : "#555";
+    ctx.strokeStyle = b.color;
 
-    drawBoxBorderWithGap(ctx, b.x, b.y, b.w, !b.complete);
+    // pass gapRatio down to the border drawer
+    drawBoxBorderWithGap(ctx, b.x, b.y, b.w, !b.complete, gapRatio);
 
     if (b.shape === "circle") {
       ctx.beginPath();
@@ -205,6 +258,15 @@ export function drawImage(boxes) {
       drawStar(ctx, b.x + b.w / 2, b.y + b.h / 2, b.w * 0.7);
     }
   });
+
+  // "Powered by AVI" watermark (bottom-right) — never overlapped by boxes
+  ctx.save();
+  ctx.font = WATERMARK_FONT;
+  ctx.fillStyle = "#888";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "bottom";
+  ctx.fillText(WATERMARK_TEXT, WIDTH - WATERMARK_PADDING, HEIGHT - 6);
+  ctx.restore();
 
   return canvas.toBuffer("image/png");
 }
