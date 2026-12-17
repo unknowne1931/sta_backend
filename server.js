@@ -8875,7 +8875,6 @@ async function generate_qst_no(user, count) {
 app.post("/milionear/game/start/ten/qst", authMiddleware, async (req, res) => {
 
     const user = req.user;
-    const { rs } = req.body;
     try {
 
 
