@@ -1352,6 +1352,25 @@ app.get('/update/data', authMiddleware, async (req, res) => {
     }
 })
 
+app.get('/update/data/last/trans', authMiddleware, async (req, res) => {
+    const user = req.user;
+    try {
+        if (!user) return res.status(400).json({ Status: "NO", message: "Some Data Missing" })
+
+        const data = await Historymodule.find({ user: user, tp : "Rupee" }).lean();
+        if (data) {
+            return res.status(200).json({ data: data.reverse() });
+        } else {
+            return res.status(400).json({ message: "Error" })
+        }
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({ message: "Internal Server Error" });
+    }
+})
+
+
+
 
 // const UPI_BANKSchema = new mongoose.Schema({
 //     Time: String,
@@ -5312,6 +5331,8 @@ const razorpay = new Razorpay({
 app.post("/create-order", async (req, res) => {
     const { user, amt } = req.body;
 
+    console.log(amt)
+
     if (!user) {
         return res.status(400).json({ success: false, message: "User info is required." });
     }
@@ -8989,15 +9010,23 @@ app.post("/milionear/game/start/ten/qst", authMiddleware, async (req, res) => {
 
         await Totalusermodule.create({ user, Time })
         const data_user = await Usermodule.findById(user).lean()
-        await admin_noti("💚💚 Mili Game Started", `User : ${data_user.username}`)
+        
+        try{
+            await admin_noti("💚💚 Mili Game Started", `User : ${data_user.username}`)
+        }catch(error){
+            await LiveHistory(user, `On Playing he get error and amount debeted, but i was executed below function, Debited  "${feesNum}" and Balance "${f_bal}"`)
+            await LiveHistory(user, `Started Playing game and Debited "${feesNum}" and Balance "${f_bal}"`)
+            return res.status(200).json({ Status: "OK", message: "Milionear game started with ten questions" });
+        }
         await LiveHistory(user, `Started Playing game and Debited "${feesNum}" and Balance "${f_bal}"`)
-
         return res.status(200).json({ Status: "OK", message: "Milionear game started with ten questions" });
 
         // pending
 
     } catch (error) {
         console.error("❌ Main Catch Error:", error);
+        await LiveHistory(user, `On Playing he gets error contact him. Action"`)
+        
         return res.status(500).json({ message: "Internal Server Error", error: error.message });
     }
 })
@@ -9543,14 +9572,6 @@ app.post("/milionear/game/verify/ans", authMiddleware, async (req, res) => {
 })
 
 
-
-
-
-
-
-
-
-
 app.get("/admin/balance/played", adminMiddleware, async (req, res) => {
     try {
         const all_bal = await Amount_Count_Module.findOne({ user: "kick" });
@@ -9768,8 +9789,6 @@ const balance_re_paid_Schema = new mongoose.Schema({
 const Balance_re_paid = mongoose.model('Admin_add_balance', balance_re_paid_Schema);
 
 
-
-
 app.post("/add/from/admin/balance/to/balance", adminMiddleware, async (req, res) => {
     const { user, new_balance } = req.body;
     try {
@@ -9883,7 +9902,6 @@ app.get("/get/latest/won/stars/data", adminMiddleware, async (req, res) => {
 //             User: element.user,
 //             Balance: element.balance
 //         }));
-
 //         return res.status(200).json({ Data });
 //     } catch (error) {
 //         console.error("Verify route error:", error);
