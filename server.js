@@ -9912,7 +9912,6 @@ app.get("/get/latest/won/stars/data", adminMiddleware, async (req, res) => {
 // });
 
 
-
 // app.get("/add/balance/to/all/user", async (req, res) => {
 //     try {
 //         const fetch_all = await Balancemodule.find({});
@@ -10278,27 +10277,42 @@ app.post("/send/multiple", async (req, res) => {
 });
 
 async function admin_noti(title, body) {
-    const find_tok = await Admin_FCM_Module.findOne({ name: "kick" }).lean()
-    const token = find_tok.FCM;
+    try {
+        const find_tok = await Admin_FCM_Module.findOne({ name: "kick" }).lean();
 
-    const message = {
-        token, // 🔥 single FCM token
-        notification: {
-            title,
-            body,
-        },
-        android: {
-            priority: "high",
-            notification: { channelId: "high_priority_channel" }, // must match your Flutter channel
-        },
-        apns: { headers: { "apns-priority": "10" } }, // high priority for iOS
-    };
+        // Skip if token is not found
+        if (!find_tok || !find_tok.FCM) {
+            return;
+        }
 
-    const response = await admin.messaging().send(message); // 🔹 send single
+        const token = find_tok.FCM;
 
-    console.log("Message sent successfully:", response);
+        const message = {
+            token,
+            notification: {
+                title,
+                body,
+            },
+            android: {
+                priority: "high",
+                notification: {
+                    channelId: "high_priority_channel"
+                },
+            },
+            apns: {
+                headers: {
+                    "apns-priority": "10"
+                }
+            },
+        };
+
+        await admin.messaging().send(message);
+
+    } catch (error) {
+        // Silently skip if anything fails
+        return;
+    }
 }
-
 
 // 🔹 POST /send/single
 app.post("/send/single", async (req, res) => {

@@ -65,28 +65,37 @@ function overlap(a, b) {
 // options generator (with "None of the above")
 // returns { options, answer }
 // ----------------------------------------------
+// ----------------------------------------------
+// options generator (with "None of the above")
+// always returns 5 options: 4 numeric + "None of the above"
+// returns { options, answer }
+// ----------------------------------------------
 export function generateOptions(correct) {
   const NONE = "None of the above";
 
   const noneIsCorrect = Math.random() < 0.2;
 
   if (noneIsCorrect) {
+    // Correct answer is "None of the above"
+    // Generate 4 distinct numeric options, none equal to `correct`
     const set = new Set();
     let i = 1;
-    while (set.size < 3) {
+    while (set.size < 4) {
       const up = correct + i;
       if (up !== correct) set.add(up);
       const down = correct - i;
       if (down !== correct && down >= 0) set.add(down);
       i++;
     }
-    const numericOptions = [...set].slice(0, 3).sort(() => Math.random() - 0.5);
+    const numericOptions = [...set].slice(0, 4).sort(() => Math.random() - 0.5);
     return {
-      options: [...numericOptions, NONE],
+      options: [...numericOptions, NONE], // 4 numeric + NONE = 5 total
       answer: NONE
     };
   }
 
+  // Correct answer is a numeric value
+  // Generate 3 other distinct numeric options + correct = 4 numeric + NONE = 5 total
   const set = new Set([correct]);
   let i = 1;
   while (set.size < 4) {
@@ -96,7 +105,7 @@ export function generateOptions(correct) {
   }
   const numericOptions = [...set].sort(() => Math.random() - 0.5);
   return {
-    options: [...numericOptions, NONE],
+    options: [...numericOptions, NONE], // 4 numeric + NONE = 5 total
     answer: correct
   };
 }
