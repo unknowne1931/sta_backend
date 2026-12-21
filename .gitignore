@@ -21,3 +21,15 @@ ssh.txt
 # OS files
 .DS_Store
 Thumbs.db
+node_modules/
+
+
+
+
+live-history.xlsx
+note.txt
+payments.xlsx
+scratch.html
+trial.js
+try.js
+ssh.txt
