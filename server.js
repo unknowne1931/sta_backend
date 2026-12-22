@@ -13,11 +13,12 @@ import adminMiddleware from './module/adminMidle.js';
 import Razorpay from 'razorpay';
 import users_admin_Middle from './module/admin_users_Midle.js';
 import crypto from 'crypto';
+import { randomUUID } from 'crypto';
 import { MongoClient } from "mongodb";
 import webpush from "web-push";
 import path from 'path';
 import { fileURLToPath } from "url";
-import fs from "fs";
+import fs, { rm } from "fs";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 import XLSX from 'xlsx'
@@ -44,6 +45,7 @@ import { generatePuzzle_countMissingBetween } from './new_modules/sixteen.js';
 import { generatePuzzle_boxDamage } from './new_modules/seventeen.js';
 import { generatePuzzle_commonLetters } from './new_modules/eighteen.js';
 import { generatePuzzle_finalCode } from './new_modules/nineteen.js';
+import { type } from 'os';
 
 const app = express();
 app.use(express.static('public'))
@@ -545,11 +547,28 @@ const activeUserMiddleware = (req, res, next) => {
 
 
 async function user_id_to_username(user) {
-    const data = await Usermodule.findById(user)
+    const data = await Usermodule.findById(user).lean()
     if(data){
         return data.username
     }else{
         return null
+    }
+}
+
+
+async function get_wallet_balance_from_user_id(user) {
+    const data = await StarBalmodule.findOne({user}).lean()
+    if(data){
+        return data.balance
+    }else{
+        const new_data = await StarBalmodule.create({
+            Time,
+            user,
+            balance : "1"
+        })
+
+        return new_data.balance
+
     }
 }
 
@@ -1922,7 +1941,10 @@ app.get('/get/coins/data/length/to/app', authMiddleware, async (req, res) => {
 
 const StarBalSchema = new mongoose.Schema({
     Time: String,
-    user: String,
+    user: {
+        unique: true,
+        type: String
+    },
     balance: String,
 }, { timestamps: true });
 
@@ -10651,3 +10673,110 @@ app.get("/export/live-history", async (req, res) => {
 
 
 
+
+
+const Wallet_Schema = new mongoose.Schema({
+    Time: String,
+    u_id : {
+        unique : true,
+        type : String
+    },
+    payment : {
+        type : String,
+        default : "Pending",
+    },
+    user: String,
+    rupees : String,
+    bal : String
+}, { timestamps: true });
+
+const Wallet_Module = mongoose.model('pay_paying_paid', Wallet_Schema);
+
+
+
+
+
+
+
+app.post("/to/claim/withdraw/from/stawro", async (req, res) => {
+    // const user = req.user;
+    const { with_draw , user} = req.body;
+
+    try {
+        const balance = await get_wallet_balance_from_user_id(user);
+        const withdrawAmount = parseInt(with_draw, 10);
+        const currentBalance = parseInt(balance, 10);
+
+        // Validate input
+        if (isNaN(withdrawAmount) || withdrawAmount <= 0) {
+            return res.status(400).json({
+                Status: "BAD",
+                message: "Invalid withdraw amount"
+            });
+        }
+
+        // Insufficient funds
+        if (withdrawAmount > currentBalance) {
+            return res.status(400).json({
+                Status: "ISF",
+                message: "Insufficient Funds"
+            });
+        }
+
+        const debit_bala = await StarBalmodule.findOne({ user : user });
+
+        console.log(debit_bala)
+
+        if (!debit_bala) {
+            return res.status(404).json({
+                Status: "BAD",
+                message: "Something went wrong"
+            });
+        }
+
+        const rm_b = currentBalance - withdrawAmount;
+        const new_id = randomUUID();
+
+        // Create wallet entry
+        const wal_up = await Wallet_Module.create({
+            Time: new Date(),
+            u_id: debit_bala.id,
+            user,
+            rupees: withdrawAmount,
+            bal: rm_b
+        });
+
+        await LiveHistory(
+            user,
+            `Requested to withdraw, Payment : Pending | ${wal_up._id}`
+        );
+
+        // Update balance and rotate ID to avoid duplicate IDs
+        debit_bala.balance = rm_b;
+        debit_bala.id = new_id;
+        await debit_bala.save();
+
+        await LiveHistory(
+            user,
+            `Amount Debited from user staWro wallet, Payment : Pending | Debited : ${withdrawAmount} | Balance : ${rm_b} | new ID updated to avoid duplicate id : ${new_id}`
+        );
+
+        return res.status(200).json({
+            Status: "OK",
+            message: "OK",
+            data: {
+                balance: rm_b,
+                newId: new_id,
+                walletId: wal_up._id
+            }
+        });
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to process withdrawal",
+            error: error.message
+        });
+    }
+});

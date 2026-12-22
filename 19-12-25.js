@@ -1669,87 +1669,10 @@ const Mycoinsmodule = mongoose.model('My_Coins', MyCoinsSchema);
 
 
 
-app.post('/get/my/conis/get', authMiddleware, async (req, res) => {
-    const { id } = req.body;
-    const user = req.user;
-    try {
-
-        if (!id && !user) return res.status(200).json({ Status: "BAD", message: "Some Data Missing" })
-
-        if (!mongoose.Types.ObjectId.isValid(id)) {
-            return res.status(400).json({ success: false, message: "Invalid ObjectId format" });
-        }
-        const data = await Coinmodule.findById({ _id: id }).lean()
-        const data1 = await StarBalmodule.findOne({ user })
-
-        if (data && data1) {
-            if (parseInt(data1.balance) >= parseInt(data.stars)) {
-                const sum = parseInt(data1.balance) - parseInt(data.stars);
-                // await StarBalmodule.create({Time, user, balance : "2"});
-                await data1.updateOne({ balance: sum })
-                //coins to my coins
-                await Mycoinsmodule.create({ Time, title: data.title, img: data.img, valid: data.valid, body: data.body, stars: data.stars, type: "Stars", user })
-                await Historymodule.create({ Time, user, rupee: data.stars, type: "Debited", tp: "Stars" });
-                return res.status(200).json({ Status: "OK" })
-            }
-            else {
-                return res.status(202).json({ Status: "Low Bal", message: "Low Balance" })
-            }
-
-        } else if (!data1) {
-            await StarBalmodule.create({ Time, user, balance: "2" });
-            // History
-            await Historymodule.create({ Time, user, rupee: "2", type: "Credited", tp: "Stars" });
-            return res.status(202).json({ Status: "Low Bal" })
-        } else {
-            return res.status(301).json({ Status: "BAD" })
-        }
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({ message: "Internal Server Error" });
-    }
-})
 
 
 
-app.get('/get/coins/data/by/id', authMiddleware, async (req, res) => {
-    const user = req.user;
-    try {
-        if (!user) return res.status(400).json({ Status: "BAD", message: "Some Data Missing" })
 
-        const data = await Mycoinsmodule.find({ user }).lean()
-        if (data) {
-            return res.status(200).json({ data })
-
-        } else {
-            return res.status(200).json({ Status: "BAD" })
-        }
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({ message: "Internal Server Error" });
-    }
-})
-
-
-app.get('/get/coins/data/length/to/app', authMiddleware, async (req, res) => {
-    const user = req.user;
-
-    try {
-        if (!user) return res.status(400).json({ Status: "BAD", message: "Some Data Missing" })
-
-        const data = await Mycoinsmodule.find({ user }).lean()
-        if (data) {
-            return res.status(200).json({ data: data.length })
-        } else {
-            return res.status(201).json({ Status: "BAD" })
-        }
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({ message: "Internal Server Error" });
-    }
-
-
-})
 
 const StarBalSchema = new mongoose.Schema({
     Time: String,
@@ -1830,45 +1753,7 @@ app.get("/get/coins/by/id/cupons/by/apps/:id", async (req, res) => {
 
 
 
-app.post('/claim/reqst/coins/admin', authMiddleware, async (req, res) => {
-    const { id } = req.body
-    const user = req.user;
 
-    try {
-        if (!user && !id) return res.status(400).json({ Status: "BAD", message: "Some Data Missing" })
-
-        const bank = await UPImodule.findOne({ user }).lean();
-        if (!bank) return res.status(200).json({ Status: "No-BANK", message: "Bank Details Missing" })
-
-        if (!mongoose.Types.ObjectId.isValid(id)) {
-            return res.status(400).json({ success: false, message: "Invalid ObjectId format" });
-        }
-
-        const Bougt_Coin = await Mycoinsmodule.findById({ _id: id })
-        if (Bougt_Coin.user === user) {
-            await Claimrequestmodule.create({
-                Time,
-                title: Bougt_Coin.title,
-                img: Bougt_Coin.img,
-                valid: Bougt_Coin.valid,
-                body: Bougt_Coin.body,
-                stars: Bougt_Coin.stars,
-                type: Bougt_Coin.type,
-                user: user,
-                ID: Bougt_Coin._id
-            })
-            await PendingNotimodule.create({ Time, user, idd: Bougt_Coin._id, type: "Coin", title: Bougt_Coin.title, sub: "pending" })
-            await Bougt_Coin.deleteOne();
-            return res.status(200).json({ Status: "OK" })
-
-        } else {
-            return res.status(200).json({ Status: "BAD" })
-        }
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({ message: "Internal Server Error" });
-    }
-})
 
 
 app.get("/get/requested/coins/by", authMiddleware, async (req, res) => {
