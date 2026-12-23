@@ -23,7 +23,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 import XLSX from 'xlsx'
 import { fromJSON } from 'postcss';
-import admin, { } from "firebase-admin";
+import admin from "firebase-admin";
 import serviceAccount from "./config/firebase-key.json" with { type: "json" };
 import { drawImage, generateBoxesData, generateOptions, getDifficultiesByPer } from './new_modules/one.js';
 import { drawImage_two, generateBoxesData_two, generateOptions_two, getDifficultiesByPer_two, uploadImage_two } from './new_modules/two.js';
@@ -10692,15 +10692,39 @@ const Wallet_Schema = new mongoose.Schema({
 
 const Wallet_Module = mongoose.model('pay_paying_paid', Wallet_Schema);
 
+app.get("/get/all/transaction/status", authMiddleware, async (req, res) => {
+  const user = req.user;
+  try {
+    if (!user) {
+      return res.status(500).json({ Status: "No-User", messaging: "Something went wrong" });
+    }
+
+    const data = await Wallet_Module
+      .find({ user: user })
+      .sort({ createdAt: -1 })   // 🔁 newest first
+      .lean();
+
+    if (data) {
+      return res.status(200).json({ data });
+    }
+
+    return res.status(400).json({ Status: "BAD", message: "No Data found" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to export Excel",
+      error: error.message,
+    });
+  }
+});
 
 
 
 
-
-
-app.post("/to/claim/withdraw/from/stawro", async (req, res) => {
-    // const user = req.user;
-    const { with_draw , user} = req.body;
+app.post("/to/claim/withdraw/from/stawro", authMiddleware, async (req, res) => {
+    const user = req.user;
+    const { with_draw} = req.body;
 
     try {
         const balance = await get_wallet_balance_from_user_id(user);
@@ -10740,7 +10764,7 @@ app.post("/to/claim/withdraw/from/stawro", async (req, res) => {
         // Create wallet entry
         const wal_up = await Wallet_Module.create({
             Time: new Date(),
-            u_id: debit_bala.id,
+            u_id: new_id,
             user,
             rupees: withdrawAmount,
             bal: rm_b
@@ -10753,7 +10777,6 @@ app.post("/to/claim/withdraw/from/stawro", async (req, res) => {
 
         // Update balance and rotate ID to avoid duplicate IDs
         debit_bala.balance = rm_b;
-        debit_bala.id = new_id;
         await debit_bala.save();
 
         await LiveHistory(
@@ -10761,12 +10784,17 @@ app.post("/to/claim/withdraw/from/stawro", async (req, res) => {
             `Amount Debited from user staWro wallet, Payment : Pending | Debited : ${withdrawAmount} | Balance : ${rm_b} | new ID updated to avoid duplicate id : ${new_id}`
         );
 
+        await sendNotification(
+            user,
+            `₹${with_draw} Withdrawal Request Sent`,
+            "Amount will be credited to your linked bank account within 10 minutes."
+        );
+
         return res.status(200).json({
             Status: "OK",
             message: "OK",
             data: {
                 balance: rm_b,
-                newId: new_id,
                 walletId: wal_up._id
             }
         });
