@@ -1987,38 +1987,6 @@ const CliamReqSchema = new mongoose.Schema({
 const Claimrequestmodule = mongoose.model('Claim_req_Coins', CliamReqSchema);
 
 
-app.get("/get/coins/by/id/cupons/by/apps/:id", async (req, res) => {
-    const { id } = req.params;
-
-    try {
-        if (!id) {
-            return res.status(400).json({ success: false, message: "Invalid ID" });
-        }
-
-        let from = "Request";
-        let data = await Claimrequestmodule.findOne({ ID: id }).lean(); // Using .lean() for performance boost
-
-        if (!data) {
-            from = "Claimed";
-            if (!mongoose.Types.ObjectId.isValid(id)) {  // Ensure valid ObjectId for findById
-                return res.status(400).json({ success: false, message: "Invalid ObjectId format" });
-            }
-            data = await ClaimedCoinsmodule.findById(id).lean();
-        }
-
-        if (!data) {
-            return res.status(404).json({ success: false, message: "Data not found" });
-        }
-
-        return res.status(200).json({ success: true, data, from });
-
-    } catch (error) {
-        console.error("Error fetching data:", error);
-        return res.status(500).json({ success: false, message: "Internal Server Error" });
-    }
-});
-
-
 //work from here 16-08-2026
 
 
@@ -2121,128 +2089,12 @@ const Refund_d_Module = mongoose.model('Refund_data', Refund_data_Schema);
 
 
 
-app.delete("/find/by/id/and/delete/req/coins/:id", adminMidleware, async (req, res) => {
-    const id = req.params.id;
-    try {
-        if (!id) return res.status(400).json({ Status: "BAD", message: "Some Data Missing" })
-
-        if (!mongoose.Types.ObjectId.isValid(id)) {
-            return res.status(400).json({ success: false, message: "Invalid ObjectId format" });
-        }
-
-        const data = await Claimrequestmodule.findById({ _id: id })
-        if (data) {
-            await ClaimedCoinsmodule.create({
-                Time,
-                title: data.title,
-                img: data.img,
-                valid: data.valid,
-                body: data.body,
-                stars: data.stars,
-                type: data.type,
-                user: data.user
-            })
-            //Pending Notification
-            //sub => pending or completed
-            //type => Coin or Money
-            await PendingNotimodule.findOneAndDelete({ idd: data.ID })
-            await PendingNotimodule.create({ Time, user: data.user, idd: data._id, type: "Coin", title: data.title, sub: "completed" })
-
-
-            const title = data.title;
-            const num = title.replace(/\D/g, "");
-
-            const refund_user = await Refund_d_Module.findOne({ user: "kick" })
-            if (refund_user) {
-                const updated_count = parseInt(refund_user.count) + parseInt(num);
-                refund_user.users.push(data.user);
-                refund_user.count = updated_count;
-                await refund_user.save();
-            } else {
-                await Refund_d_Module.create({ Time, user: "kick", count: num, users: [data.user] });
-            }
-
-            await LiveHistory(data.user, `Refunded to User: ${data.user}, Amount: ₹${data.title}`)
-            await addPaymentToExcel(data.user, await user_id_to_username(data.user), data.title.replace("₹", "").trim(), "Paid to Bank Account or UPI", "Credited" )
-            await data.deleteOne();
-
-            return res.status(202).json({ Status: "OK" })
-        } else {
-            return res.status(202).json({ Status: "BAD" })
-        }
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({ message: "Internal Server Error" });
-    }
-})
-
-const ClimedReqSchema = new mongoose.Schema({
-    Time: String,
-    title: String,
-    img: String,
-    valid: String,
-    body: String,
-    stars: String,
-    type: String,
-    user: String
-}, { timestamps: true });
-
-const ClaimedCoinsmodule = mongoose.model('Claimed_coins', ClimedReqSchema);
-
-app.get('/get/claimed/from/pending/coins', async (req, res) => {
-    try {
-        const data = await ClaimedCoinsmodule.find({}).lean();
-        if (data) {
-            return res.status(200).json({ data })
-        } else {
-            return res.status(201).json({ Status: "BAD" })
-        }
-
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({ message: "Internal Server Error" });
-    }
-})
-
-
-app.get('/get/claimed/from/pending/coins/user', authMiddleware, async (req, res) => {
-    const user = req.user;
-    try {
-        if (!user) return res.status(400).json({ Status: "BAD", message: "Some Data Missing" });
-
-        const data = await ClaimedCoinsmodule.find({ user }).lean();
-        if (data) {
-            return res.status(200).json({ data })
-        } else {
-            return res.status(201).json({ Status: "No" })
-        }
-
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({ message: "Internal Server Error" });
-    }
-
-})
 
 
 
-app.get('/get/claimed/from/pending/coins/app', authMiddleware, async (req, res) => {
-    const user = req.user;
 
-    try {
-        if (!user) return res.status(400).json({ Status: "BAD", message: "Some Data Missing" })
 
-        const data = await ClaimedCoinsmodule.find({ user }).lean();
-        if (data) {
-            return res.status(200).json({ data: data.length })
-        } else {
-            return res.status(201).json({ Status: "No" })
-        }
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({ message: "Internal Server Error" });
-    }
-})
+
 
 
 
@@ -9963,17 +9815,6 @@ app.get("/get/latest/won/stars/data", adminMiddleware, async (req, res) => {
 
 
 
-
-
-app.get("/get/paid/user/list", async (req, res) => {
-    try {
-        const paidUsers = await ClaimedCoinsmodule.find({}).lean();
-        return res.status(200).json({ Status: "OK", data: paidUsers });
-    } catch (error) {
-        console.error("Error fetching paid users:", error);
-        return res.status(500).json({ Status: "SERVER_ERR", message: "Failed to fetch paid users" });
-    }
-});
 
 
 const FCM_TokenSchema = new mongoose.Schema({
